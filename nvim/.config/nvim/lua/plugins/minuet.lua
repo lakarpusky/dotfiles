@@ -5,7 +5,7 @@
 --
 return {
   "milanglacier/minuet-ai.nvim",
-  event = "InsertEnter",
+  lazy = false,
   config = function()
     require("minuet").setup({
       provider = "openai_fim_compatible",
@@ -42,8 +42,8 @@ return {
           "lua",
         },
         keymap = {
-          accept = "<A-A>", -- whole suggestion
-          accept_line = "<A-a>", -- one line
+          accept = "<A-y>", -- whole suggestion
+          accept_line = "<A-l>", -- one line
           next = "<A-]>", -- next suggestion / trigger manually
           prev = "<A-[>",
           dismiss = "<A-e>",
