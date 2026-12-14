@@ -15,9 +15,9 @@ return {
       provider_options = {
         openai_fim_compatible = {
           name = "LM Studio",
-          end_point = "http://localhost:1234/v1/completions",
+          end_point = "http://localhost:8012/v1/completions",
           api_key = "TERM", -- env var name; any always-set var works for local servers
-          model = "qwen-inline", -- replace with the exact API identifier from LM Studio
+          model = "PLACEHOLDER", -- replace with the exact API identifier from LM Studio
           optional = {
             max_tokens = 56,
             top_p = 0.9,
