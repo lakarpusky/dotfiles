@@ -7,22 +7,6 @@ return {
     INFO = " ",
     HINT = "󰠠 ",
   },
-  -- Statusline mode indicator (Nerd Font), keyed by the first char of nvim_get_mode().mode
-  modes = {
-    n = "", -- normal
-    i = "󰏫", -- insert
-    v = "󰒅", -- visual
-    V = "󰉸", -- visual line
-    ["\22"] = "󰀁", -- visual block
-    s = "󰩭", -- select
-    S = "󰩭", -- select line
-    ["\19"] = "󰩭", -- select block
-    R = "󰛔", -- replace
-    c = "󰞷", -- command
-    r = "󰘥", -- prompt
-    ["!"] = "", -- shell
-    t = "󰆍", -- terminal
-  },
   -- Statusline: attached language servers (same icon lualine used)
   lsp = "󰐾",
   -- Statusline: git branch (nf-dev-git_branch)
