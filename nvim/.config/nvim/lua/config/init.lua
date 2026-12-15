@@ -2,4 +2,4 @@ require("config.options")
 require("config.keymaps")
 require("config.autocmds")
 require("config.lazy-bootstrap")
-
+require("config.statusline").setup() -- after the colorscheme is loaded
