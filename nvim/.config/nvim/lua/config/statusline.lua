@@ -1,5 +1,5 @@
 -- Native global statusline (replaces lualine).
---   left:  [mode box: N I V VL VB R C T]  branch +a ~c -r
+--   left:  [mode box: N I V VL VB S SL SB R C P SH T]  branch +a ~c -r
 --   center: file icon + name *
 --   right: diagnostics · selection (md/text: 3L 21W 142C, code: 3L; counts of 1 hidden; code files show total lines when not selecting) · [search] · REC @q · LSP language (TS, CSS...) · line:col
 -- Segments only appear when they have something to say.
@@ -19,8 +19,8 @@ local modes = {
   ["\19"] = { "SB", "Visual" },
   R = { "R", "Replace" },
   c = { "C", "Command" },
-  r = { "C", "Command" }, -- hit-enter / confirm prompts
-  ["!"] = { "C", "Command" }, -- running a shell command
+  r = { "P", "Command" }, -- prompts: hit-enter, -- More --, :confirm
+  ["!"] = { "SH", "Terminal" }, -- shell command running (:!cmd)
   t = { "T", "Terminal" },
 }
 
@@ -176,7 +176,9 @@ local function file_icon()
   return glyph, stl_group(hl)
 end
 
-local function file()
+---@param glyph? string file icon from file_icon()
+---@param hl? string its statusline highlight group
+local function file(glyph, hl)
   local name, icon = nil, ""
   local bt, ft = vim.bo.buftype, vim.bo.filetype
   if hidden[ft] then
@@ -191,7 +193,6 @@ local function file()
   else
     local path = vim.api.nvim_buf_get_name(0)
     name = path == "" and "[No Name]" or vim.fn.fnamemodify(path, ":t")
-    local glyph, hl = file_icon()
     if glyph then
       icon = "%#" .. hl .. "#" .. glyph .. " "
     end
@@ -285,13 +286,13 @@ local lang_abbr = {
 
 -- Language of the buffer when a server is attached, e.g. "󰐾 TS" (server names: :LspInfo),
 -- tinted with the file icon's color (muted when there is no file icon)
-local function lsp()
+---@param hl? string file icon highlight group from file_icon()
+local function lsp(hl)
   if #vim.lsp.get_clients({ bufnr = 0 }) == 0 then
     return ""
   end
   local ft = vim.bo.filetype
   local label = lang_abbr[ft] or (ft ~= "" and ft:upper() or "LSP")
-  local _, hl = file_icon()
   return "%#" .. (hl or "StlMuted") .. "#" .. icons.lsp .. " " .. esc(label)
 end
 
@@ -312,20 +313,24 @@ end
 
 function M.render()
   local ok, line = pcall(function()
+    -- The file icon colors both the file name and the LSP segment: look it up once
+    local glyph, glyph_hl = file_icon()
     local left = join({ mode(), git() })
-    local center = file()
+    local center = file(glyph, glyph_hl)
     -- Keep %l:%v so the bar redraws on cursor moves; measure it with the real values.
     -- line:col sits at the right edge; the LSP gets a slightly wider gap (3) on its left
     local pos = "%#StlPos#%l:%v"
     local pos_text = vim.fn.line(".") .. ":" .. vim.fn.virtcol(".")
-    local before, lsp_seg = join({ diagnostics(), selection(), search(), macro() }), lsp()
+    local before, lsp_seg = join({ diagnostics(), selection(), search(), macro() }), lsp(glyph_hl)
     local gap = before == "" and "" or ("%#StatusLine#" .. (lsp_seg ~= "" and "   " or "  "))
     local right = before .. gap .. join({ lsp_seg, pos }) .. " "
+    -- Display widths, measured once
+    local left_w, center_w = width(left), width(center)
     local right_w = width(right) - width(pos) + #pos_text
     -- Center the file name on the whole bar (global statusline = full width);
     -- if the sides are too wide, keep it 2 spaces after the left segments
-    local pad = math.floor((vim.o.columns - width(center)) / 2) - width(left)
-    if pad < 2 or width(left) + pad + width(center) + 2 + right_w > vim.o.columns then
+    local pad = math.floor((vim.o.columns - center_w) / 2) - left_w
+    if pad < 2 or left_w + pad + center_w + 2 + right_w > vim.o.columns then
       pad = 2
     end
     return left .. "%#StatusLine#" .. string.rep(" ", pad) .. center .. "%#StatusLine#%=" .. right
