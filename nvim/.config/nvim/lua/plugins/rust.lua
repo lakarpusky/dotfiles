@@ -1,4 +1,6 @@
 return {
+  -- rustaceanvim: Rust LSP (rust-analyzer), runnables and code actions
+  -- @see https://github.com/mrcjkb/rustaceanvim
   {
     "mrcjkb/rustaceanvim",
     version = "^9",
@@ -8,13 +10,13 @@ return {
       vim.g.rustaceanvim = {
         server = {
           on_attach = function(client, bufnr)
-            require("utils").lsp.on_attach(client, bufnr)
+            require("utils.lsp").on_attach(client, bufnr)
 
-            vim.keymap.set("n", "<leader>cR", function()
+            vim.keymap.set("n", "<leader>lA", function()
               vim.cmd.RustLsp("codeAction")
             end, { desc = "Rust Code Action", buffer = bufnr })
 
-            vim.keymap.set("n", "<leader>rr", function()
+            vim.keymap.set("n", "<leader>tR", function()
               vim.cmd.RustLsp("runnables")
             end, { desc = "Runnables", buffer = bufnr })
           end,
@@ -37,6 +39,8 @@ return {
     end,
   },
 
+  -- crates.nvim: crate versions and completion in Cargo.toml
+  -- @see https://github.com/saecki/crates.nvim
   {
     "saecki/crates.nvim",
     ft = { "toml" },

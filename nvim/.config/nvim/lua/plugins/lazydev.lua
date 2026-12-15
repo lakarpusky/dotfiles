@@ -1,9 +1,5 @@
--- ---------
--- source: https://github.com/folke/lazydev.nvim
--- -----------------------------------------------
--- Provides full vim.* API autocompletion in Neovim Lua config files.
--- Replaces the manual workspace.library approach in lua_ls config.
---
+-- lazydev.nvim: vim.* API completion for Lua config files
+-- @see https://github.com/folke/lazydev.nvim
 return {
   "folke/lazydev.nvim",
   ft = "lua",

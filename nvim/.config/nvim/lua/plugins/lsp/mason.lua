@@ -1,13 +1,5 @@
--- About:
-----------
--- source: https://github.com/mason-org/mason.nvim
--- -------------------------------------------------
--- Helps manage the installation and configuration of language servers (LS),
--- making it easier to set up dev environments.
--- -----------
--- It works alongside Mason.nvim to automatically install and
--- enable Language Servers as needed.
---
+-- mason.nvim: installs LSP servers, formatters, linters and debug adapters
+-- @see https://github.com/mason-org/mason.nvim
 return {
   "mason-org/mason.nvim",
   dependencies = { "WhoIsSethDaniel/mason-tool-installer.nvim" },
@@ -19,7 +11,6 @@ return {
     -- Single source of truth for all Mason-managed tools
     -- LSP servers + formatters + linters + debug adapters
     mason_tool_installer.setup({
-      log_level = vim.log.levels.DEBUG,
       ensure_installed = {
         "html-lsp",
         "css-lsp",
@@ -27,24 +18,27 @@ return {
         "emmet-ls",
         "json-lsp",
         "yaml-language-server",
+        "marksman",
+        "harper-ls",
+        "tombi",
+        "bash-language-server",
         -- Formatters
         "prettierd",
         "stylua",
         "mdformat",
+        "shfmt",
         -- Linters
         "eslint-lsp",
-        "stylelint-language-server",
-        "jsonlint",
-        "yamllint",
-        "luacheck",
+        "shellcheck", -- used by bash-language-server for diagnostics
+        -- Debug adapters
         "js-debug-adapter",
         -- python specific
         "pyright",
         "ruff",
         "debugpy",
       },
-      auto_update = true,
-      run_on_start = true,
+      auto_update = false, -- update on purpose with :MasonToolsUpdate
+      run_on_start = true, -- still installs anything missing
     })
   end,
 }

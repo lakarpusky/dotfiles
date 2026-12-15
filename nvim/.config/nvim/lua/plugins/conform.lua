@@ -1,8 +1,5 @@
--- --------
--- source: https://github.com/stevearc/conform.nvim
--- -------------------------------------------------
--- Supports range formatting, embedded code blocks, and custom formatters.
---
+-- conform.nvim: formatting on save and <leader>lf (prettierd, stylua, ruff, mdformat, tombi, shfmt)
+-- @see https://github.com/stevearc/conform.nvim
 return {
   "stevearc/conform.nvim",
   event = { "BufReadPre", "BufNewFile" },
@@ -21,22 +18,27 @@ return {
         jsonc = { "prettierd" },
         yaml = { "prettierd" },
         markdown = { "mdformat" },
+        toml = { "tombi" },
+        sh = { "shfmt" },
+        bash = { "shfmt" },
         lua = { "stylua" },
         python = { "ruff_format" },
       },
 
-      -- CRITICAL: Async formatting prevents blocking on save (better UX for large files)
-      -- Never use LSP formatting (we use prettierd/stylua which are faster)
-      format_after_save = {
-        lsp_format = "never",
-        timeout_ms = 1000, -- handle large files without blocking
-        async = true,
-        -- NOTE: Auto-organize imports removed from save callback.
-        -- Use <leader>oi (TSToolsOrganizeImports) manually instead.
-        -- Auto-organizing on every save can be disruptive mid-refactor.
+      -- Prose wraps at 120 (same as textwidth for markdown/text in config/autocmds.lua)
+      formatters = {
+        mdformat = { prepend_args = { "--wrap", "120" } },
       },
 
-      -- Default options for manual formatting (<leader>fm)
+      -- Format before the write (sync): one write per save, so a silent :w stays silent.
+      -- (format_after_save writes a second time with an unsilenced `update`.)
+      -- Never use LSP formatting; organize imports stays manual (<leader>lo)
+      format_on_save = {
+        lsp_format = "never",
+        timeout_ms = 1000,
+      },
+
+      -- Default options for manual formatting (<leader>lf)
       default_format_opts = { timeout_ms = 1000, lsp_format = "never" },
     })
   end,
