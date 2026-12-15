@@ -1,8 +1,6 @@
 require("config")
-
 -- To make neovim fill height terminal
 -- thanks to: https://github.com/neovim/neovim/issues/16572#issuecomment-1954420136
-
 vim.api.nvim_create_autocmd({ "UIEnter", "ColorScheme" }, {
   callback = function()
     local normal = vim.api.nvim_get_hl(0, { name = "Normal" })

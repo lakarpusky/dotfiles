@@ -1,156 +1,97 @@
-local km = vim.keymap
+-- Global keymaps. Plugin keys live in each plugin spec (`keys = {}`).
+--
+-- Leader layout (one meaning per prefix):
+--   <space> smart picker   f find      g git        h hunks     l LSP
+--   x lists                t tests     d debug      u toggles
+--   o terminals            c change    s replace    e explorer
+--   <tab> tabs             n package.json only      m markdown only   j jest files only
+
 local map = function(mode, lhs, rhs, opts)
-  km.set(mode, lhs, rhs, vim.tbl_extend("force", { noremap = true, silent = true }, opts or {}))
+  vim.keymap.set(mode, lhs, rhs, vim.tbl_extend("force", { silent = true }, opts or {}))
 end
 
--- File Explorer (depends on neo-tree.nvim)
--- stylua: ignore start
-km.set("n", "<leader>ee", "<Cmd>Neotree toggle<CR>", { desc = "Toggle explorer" })
-km.set("n", "<leader>ef", "<Cmd>Neotree reveal<CR>", { desc = "Find file" })
-km.set("n", "<leader>er", "<Cmd>Neotree refresh<CR>", { desc = "Refresh explorer" })
-km.set(
-  "n",
-  "<leader>eb",
-  function() require("buffer_manager.ui").toggle_quick_menu() end,
-  { desc = "Toggle open editors" }
-)
--- stylua: ignore end
--- Fold keymaps (these are vim defaults, just documenting them)
-km.set("n", "za", "za", { desc = "Toggle fold" })
-km.set("n", "zM", "zM", { desc = "Close all folds" })
-km.set("n", "zR", "zR", { desc = "Open all folds" })
+-- File explorer (neo-tree)
+map("n", "<leader>ee", "<Cmd>Neotree toggle<CR>", { desc = "Toggle explorer" })
+map("n", "<leader>ef", "<Cmd>Neotree reveal<CR>", { desc = "Reveal file" })
+map("n", "<leader>er", "<Cmd>Neotree refresh<CR>", { desc = "Refresh explorer" })
 
--- Window split keymaps
-map("n", "<leader>sv", "<C-w>v", { desc = "Split window vertically" })
-map("n", "<leader>sh", "<C-w>s", { desc = "Split window horizontally" })
-map("n", "<leader>sx", "<cmd>close<CR>", { desc = "Close current split" })
+-- Windows: <C-h/j/k/l> to move, splits via built-in <C-w>v / <C-w>s / <C-w>c
+map("n", "<C-h>", "<C-w>h", { desc = "Window left" })
+map("n", "<C-j>", "<C-w>j", { desc = "Window down" })
+map("n", "<C-k>", "<C-w>k", { desc = "Window up" })
+map("n", "<C-l>", "<C-w>l", { desc = "Window right" })
 
--- Tab management keymaps
-map("n", "<leader>tN", "<cmd>tabnew<CR>", { desc = "Open new tab" })
-map("n", "<leader>tx", "<cmd>tabclose<CR>", { desc = "Close current tab" })
-map("n", "<leader>tn", "<cmd>tabn<CR>", { desc = "Go to next tab" })
-map("n", "<leader>tp", "<cmd>tabp<CR>", { desc = "Go to previous tab" })
+-- Tabs (next/prev: built-in gt / gT)
+map("n", "<leader><tab>n", "<cmd>tabnew<CR>", { desc = "New tab" })
+map("n", "<leader><tab>x", "<cmd>tabclose<CR>", { desc = "Close tab" })
 
--- Selection and movement keymaps
-map("n", "<S-Down>", "Vj", { desc = "Start line selection down (Shift + Down)" })
-map("n", "<S-Up>", "Vk", { desc = "Start line selection up (Shift + Up)" })
-map("n", "<M-BS>", "db", { desc = "Delete words backward (Alt + Delete)" })
-map("n", "<M-Down>", ":m +1<CR>==", { desc = "Move line down (Alt + Down)" })
-map("n", "<M-Up>", ":m -2<CR>==", { desc = "Move line up (Alt + Up)" })
-map("i", "<S-Down>", "<Esc>Vj", { desc = "Start line selection down [i](Shift + Down)" })
-map("i", "<S-Up>", "<Esc>Vk", { desc = "Start line selection up [i](Shift + Up)" })
-map("i", "<M-BS>", "<C-w>", { desc = "Delete words backward (Alt + Delete)" })
-map("v", "<S-Down>", "j", { desc = "Extend selection down (Shift + Down)" })
-map("v", "<S-Up>", "k", { desc = "Extend selection up (Shift + Up)" })
-map("v", "<M-Up>", ":m '<-2<CR>gv=gv", { desc = "Move selection up (Alt + Up)" })
-map("v", "I", "<Esc>i", { desc = "Cancel selection and enter insert mode" })
-map("v", "<M-Down>", ":m '>+1<CR>gv=gv", { desc = "Move selection down (Alt + Down)" })
+-- Selection and movement
+map("n", "<S-Down>", "Vj", { desc = "Start line selection down" })
+map("n", "<S-Up>", "Vk", { desc = "Start line selection up" })
+map("n", "<M-BS>", "db", { desc = "Delete word backward" })
+map("n", "<M-Down>", ":m +1<CR>==", { desc = "Move line down" })
+map("n", "<M-Up>", ":m -2<CR>==", { desc = "Move line up" })
+map("i", "<S-Down>", "<Esc>Vj", { desc = "Start line selection down" })
+map("i", "<S-Up>", "<Esc>Vk", { desc = "Start line selection up" })
+map("i", "<M-BS>", "<C-w>", { desc = "Delete word backward" })
+map("i", "<M-Down>", "<Esc>:m .+1<CR>==gi", { desc = "Move line down" })
+map("i", "<M-Up>", "<Esc>:m .-2<CR>==gi", { desc = "Move line up" })
+map("v", "<S-Down>", "j", { desc = "Extend selection down" })
+map("v", "<S-Up>", "k", { desc = "Extend selection up" })
+map("v", "<M-Up>", ":m '<-2<CR>gv=gv", { desc = "Move selection up" })
+map("v", "<M-Down>", ":m '>+1<CR>gv=gv", { desc = "Move selection down" })
+map("v", "I", "<Esc>i", { desc = "Cancel selection and insert" })
 
--- Insert mode line movement - slightly cleaner:
-map("i", "<M-Down>", "<Esc>:m .+1<CR>==gi", { desc = "Move line down [i]" })
-map("i", "<M-Up>", "<Esc>:m .-2<CR>==gi", { desc = "Move line up [i]" })
-map("n", "<leader>ch", ":noh<CR>", { desc = "Clear search highlights" })
-map("n", "<leader>nr", "cgn", { desc = "Change current occurrence [type replacement]" })
-map("n", "<leader>L", ":Lazy<CR>", { desc = "Opens Lazy plugins manager window" })
-map("n", "<leader>M", ":Mason<CR>", { desc = "Opens Mason LSP manager window" })
+-- Change / clear
+map("n", "<leader>ch", "<cmd>nohlsearch<CR>", { desc = "Clear search highlight" })
+map("n", "<leader>cn", "cgn", { desc = "Change next occurrence" })
 
--- LSP keymaps (depends on nvim-lspkconfig)
-map("n", "<leader>rn", vim.lsp.buf.rename, { desc = "Rename" })
-map("n", "<leader>ca", vim.lsp.buf.code_action, { desc = "Code actions" })
+-- Managers
+map("n", "<leader>L", "<cmd>Lazy<CR>", { desc = "Lazy" })
+map("n", "<leader>M", "<cmd>Mason<CR>", { desc = "Mason" })
 
--- Toggle Terminal
--- Thanks :: https://www.reddit.com/r/neovim/comments/1bjhadj/efficiently_switching_between_neovim_and_terminal/
-local exitTerm = function()
-  vim.cmd(":lua Snacks.terminal.toggle()")
-end
+-- LSP
+map("n", "<leader>lr", vim.lsp.buf.rename, { desc = "Rename symbol" })
+map({ "n", "x" }, "<leader>la", vim.lsp.buf.code_action, { desc = "Code action" })
+map({ "n", "x" }, "<leader>lf", function()
+  require("conform").format({ async = true, lsp_format = "never" })
+end, { desc = "Format" })
+map("n", "<leader>ld", vim.diagnostic.open_float, { desc = "Line diagnostics" })
+map("n", "<leader>li", "<cmd>LspInfo<CR>", { desc = "LSP info" })
+map("n", "<leader>lR", "<cmd>LspRestart<CR>", { desc = "LSP restart" })
 
-map({ "n" }, "<C-t>", ":lua Snacks.terminal.toggle()<cr>", { desc = "Toggle Terminal" })
-map({ "t" }, "<C-t>", exitTerm)
--- stylua: ignore start
-map(
-  "n",
-  "<leader>th", 
-  function() Snacks.terminal(nil, { win = { position = "bottom", height = 0.3 } }) end,
-  { desc = "Terminal horizontal" }
-)
--- stylua: ignore end
+-- Terminals (Snacks)
+map({ "n", "t" }, "<C-t>", function()
+  Snacks.terminal.toggle()
+end, { desc = "Toggle terminal" })
+map("n", "<leader>oh", function()
+  Snacks.terminal(nil, { win = { position = "bottom", height = 0.3 } })
+end, { desc = "Terminal below" })
+map("n", "<leader>ov", function()
+  Snacks.terminal(nil, { win = { position = "right", width = 0.3, height = 1.0 }, id = "claude_term" })
+end, { desc = "Terminal right" })
 
--- DAP debugging keybindings
--- stylua: ignore start
-map("n", "<F5>", function() require("dap").continue() end, { desc = "Debug: Start/Continue" })
-map("n", "<F10>", function() require("dap").step_over() end, { desc = "Debug: Step Over" })
-map("n", "<F11>", function() require("dap").step_into() end, { desc = "Debug: Step Into" })
-map("n", "<F12>", function() require("dap").step_out() end, { desc = "Debug: Step Out" })
-map(
-  "n",
-  "<leader>db",
-  function() require("dap").toggle_breakpoint() end,
-  { desc = "Debug: Toggle Breakpoint" }
-)
-map(
-  "n",
-  "<leader>dB",
-  function() require("dap").set_breakpoint(vim.fn.input("Breakpoint condition: ")) end,
-  { desc = "Debug: Conditional Breakpoint" }
-)
-map("n", "<leader>dc", function() require("dap").run_to_cursor() end, { desc = "Debug: Run to Cursor" })
-map("n", "<leader>dl", function() require("dap").run_last() end, { desc = "Debug: Run Last" })
-map("n", "<leader>dr", function() require("dap").repl.toggle() end, { desc = "Debug: Toggle REPL" })
-map("n", "<leader>du", function() require("dapui").toggle() end, { desc = "Debug: Toggle UI" })
--- stylua: ignore end
-
--- Buffer management
+-- Buffers
 map("n", "<leader>bd", "<cmd>bdelete<CR>", { desc = "Delete buffer" })
-map("n", "<leader>ba", "<cmd>%bd|e#<CR>", { desc = "Delete all buffers except current" })
+map("n", "<leader>ba", "<cmd>%bd|e#<CR>", { desc = "Delete other buffers" })
 map("n", "<Tab>", "<cmd>bnext<CR>", { desc = "Next buffer" })
 map("n", "<S-Tab>", "<cmd>bprevious<CR>", { desc = "Previous buffer" })
 
--- Quick save
-map("n", "<C-s>", "<cmd>w<CR>", { desc = "Save file" })
-map("i", "<C-s>", "<Esc><cmd>w<CR>a", { desc = "Save file" })
+-- Editing
+-- Saves are silent: a failed write still shows its error (:h :silent)
+map("n", "<C-s>", "<cmd>silent write<CR>", { desc = "Save file" })
+map("i", "<C-s>", "<Esc><cmd>silent write<CR>a", { desc = "Save file" })
+-- A bare `:w` becomes `:silent w`; :wq, :w {file} and the like are untouched
+map("ca", "w", function()
+  return (vim.fn.getcmdtype() == ":" and vim.fn.getcmdline() == "w") and "silent w" or "w"
+end, { expr = true, desc = "Silent :w" })
 map("x", "<leader>p", '"_dP', { desc = "Paste without yanking" })
 map("n", "<M-a>", "ggVG", { desc = "Select all" })
 
--- LSP diagnostics and info
-map("n", "<leader>ld", vim.diagnostic.open_float, { desc = "Line diagnostics" })
-map("n", "<leader>ll", "<cmd>LspInfo<CR>", { desc = "LSP Info" })
-map("n", "<leader>lr", "<cmd>LspRestart<CR>", { desc = "LSP Restart" })
-
--- LSP lines toggle
-map("n", "<leader>lv", function()
-  local current = vim.diagnostic.config()
-  vim.diagnostic.config({ virtual_lines = not current.virtual_lines })
-end, { desc = "Toggle LSP lines" })
-
--- Format
-map("n", "<leader>fm", function()
-  require("conform").format({ async = true, lsp_fallback = true })
-end, { desc = "Format file" })
-
-map("v", "<leader>fm", function()
-  require("conform").format({ async = true, lsp_fallback = true })
-end, { desc = "Format selection" })
-
--- Inlay hints toggle
-map("n", "<leader>ih", function()
-  vim.lsp.inlay_hint.enable(not vim.lsp.inlay_hint.is_enabled())
-end, { desc = "Toggle inlay hints" })
-
--- Enhanced Git workflow
-map("n", "<leader>gS", ":Gitsigns stage_buffer<CR>", { desc = "Stage buffer" })
-map("n", "<leader>gR", ":Gitsigns reset_buffer<CR>", { desc = "Reset buffer" })
-map("n", "<leader>gu", ":Gitsigns undo_stage_hunk<CR>", { desc = "Undo stage hunk" })
-map("n", "<leader>gd", ":Gitsigns diffthis<CR>", { desc = "Diff this" })
-map("n", "<leader>gH", "<cmd>DiffviewFileHistory %<CR>", { desc = "File git history" })
+-- Git buffer actions (hunks: <leader>h*, ]h / [h)
+map("n", "<leader>gS", "<cmd>Gitsigns stage_buffer<CR>", { desc = "Stage buffer" })
+map("n", "<leader>gR", "<cmd>Gitsigns reset_buffer<CR>", { desc = "Reset buffer" })
+map("n", "<leader>gd", "<cmd>Gitsigns diffthis<CR>", { desc = "Diff against index" })
 map("n", "<leader>gD", function()
   require("gitsigns").diffthis("~")
-end, { desc = "Diff this (cached)" })
-
--- Package info keybindings
--- stylua: ignore start
-map("n", "<leader>ns", function() require("package-info").show() end, { desc = "Show package info" })
-map("n", "<leader>nu", function() require("package-info").update() end, { desc = "Update package" })
-map("n", "<leader>nd", function() require("package-info").delete() end, { desc = "Delete package" })
-map("n", "<leader>ni", function() require("package-info").install() end, { desc = "Install package" })
-map("n", "<leader>nc", function() require("package-info").change_version() end, { desc = "Change version" })
--- stylua: ignore end
+end, { desc = "Diff against last commit" })

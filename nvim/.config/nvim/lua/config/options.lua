@@ -1,116 +1,128 @@
 -- Leader Key (set before lazy.vim loads)
 vim.g.mapleader = " "
 vim.g.maplocalleader = " "
-vim.g.editorconfig = false -- disable editor config as VSCode does not have it on by default
+vim.g.editorconfig = true -- a repo's .editorconfig wins over the defaults below
 
 -- vim.cmd("let g:netrw_liststyle = 3")
-local opt = vim.opt
+-- vim.o for plain values (typed per option, like :set); vim.opt only for tables/lists and :append
+local o, opt = vim.o, vim.opt
 
 -- Performance & Behavior
-opt.swapfile = false
-opt.backup = false -- no backup files
-opt.writebackup = false -- no backup before overwriting
-opt.undofile = true -- persistent undo
-opt.undodir = vim.fn.stdpath("data") .. "/undo" -- undo directory
-opt.updatetime = 250 -- faster update time
-opt.timeoutlen = 300 -- faster key sequence timeout
-opt.redrawtime = 1500 -- max time for syntax highlighting
-opt.lazyredraw = false -- don't set true, causes issues with modern nvim
+o.swapfile = false
+o.backup = false -- no backup files
+o.writebackup = false -- no backup before overwriting
+o.undofile = true -- persistent undo
+o.undodir = vim.fn.stdpath("data") .. "/undo" -- undo directory
+o.updatetime = 250 -- faster update time
+o.timeoutlen = 300 -- faster key sequence timeout
+o.redrawtime = 1500 -- max time for syntax highlighting
+o.lazyredraw = false -- don't set true, causes issues with modern nvim
 
 -- Buffer & Window Behavior
 -- switchbuf: When switching buffers, prefer: last window -> existing tab -> already open window
-opt.switchbuf = { "uselast", "usetab", "useopen" }
-opt.confirm = true -- confirm before closing unsaved
+o.switchbuf = "uselast,usetab,useopen"
+o.confirm = true -- confirm before closing unsaved
 
 -- Line display
-opt.number = true
-opt.relativenumber = true
-opt.numberwidth = 4
-opt.cursorline = true
+o.number = true
+o.relativenumber = true
+o.numberwidth = 4
+o.cursorline = true
 -- Performance: Only highlight line number, not entire line (reduces visual noise and improves performance)
-opt.cursorlineopt = "number"
+o.cursorlineopt = "number"
 -- Always show signcolumn (width=1) to prevent text shifting when diagnostics appear
-opt.signcolumn = "yes:1"
-opt.colorcolumn = "120" -- visual ruler
-opt.showmode = false -- don't display mode
-opt.showcmd = false -- don't show command in last line
-opt.ruler = false -- don't show cursor position (statusline handles this)
+o.signcolumn = "yes:1"
+o.showmode = false -- don't display mode
+o.showcmd = false -- don't show command in last line
+o.ruler = false -- don't show cursor position (statusline handles this)
+o.laststatus = 3 -- one global statusline (required by edgy.nvim; lualine used to set it)
+opt.shortmess:append("S") -- search count lives in the statusline
+opt.shortmess:append("I") -- no intro screen: it flashed before the startup picker
+opt.shortmess:append("W") -- no "written" for writes that aren't silenced (e.g. :w {file})
+opt.shortmess:append("u") -- no undo/redo messages ("1 line less; before #12 ...")
 
 -- Scrolling
-opt.scrolloff = 8 -- Lines of context
-opt.sidescrolloff = 8 -- Columns of context
-opt.smoothscroll = true -- smooth scrolling (nvim 0.10+)
+o.scrolloff = 8 -- Lines of context
+o.sidescrolloff = 8 -- Columns of context
+o.smoothscroll = true -- smooth scrolling (nvim 0.10+)
 
 -- Text wrapping
-opt.wrap = true -- display wrapping
-opt.linebreak = true -- break at words for display
-opt.textwidth = 0 -- no automatic line breaks
-opt.breakindent = true -- wrapped lines continue visually indented
+o.wrap = true -- display wrapping
+o.linebreak = true -- break at words for display
+o.textwidth = 0 -- no automatic line breaks
+o.breakindent = true -- wrapped lines continue visually indented
+
+-- Folding: treesitter folds, all open by default; the statuscolumn marks closed ones
+o.foldmethod = "expr"
+o.foldexpr = "v:lua.vim.treesitter.foldexpr()"
+o.foldlevel = 99
+o.foldminlines = 1 -- a fold must span more than 1 screen line to be shown closed
+o.foldenable = true
+o.fillchars = [[eob: ,fold: ,foldopen:,foldsep: ,foldclose:]]
 
 -- Visual indicators
-opt.list = true -- show whitespace characters
-opt.listchars = { tab = " ", trail = "·", nbsp = "%", extends = "▶", precedes = "◀" }
+o.list = true -- show whitespace characters
+o.listchars = "tab: ,trail:·,nbsp:%,extends:▶,precedes:◀"
 
 -- Colors
-opt.termguicolors = true
-opt.background = "dark" -- colorschemes that can be light or dark will be made dark
-opt.title = true -- Allows neovim to send the Terminal details of the current window, instead of just getting 'v'
+o.termguicolors = true
+o.background = "dark" -- colorschemes that can be light or dark will be made dark
+o.title = true -- Allows neovim to send the Terminal details of the current window, instead of just getting 'v'
 
 -- Indentation
-opt.tabstop = 2 -- 2 spaces for tabs (also prettier default)
-opt.shiftwidth = 2 -- 2 spaces for indent width
-opt.expandtab = true -- expand tab to spaces
-opt.autoindent = true -- copy indent from current line when starting a new one
-opt.smartindent = true -- smart auto-indenting
-
--- Allow backspace on indent, end of line or insert mode start position
-opt.backspace = { "indent", "eol", "start" }
+o.tabstop = 2 -- 2 spaces for tabs (also prettier default)
+o.shiftwidth = 2 -- 2 spaces for indent width
+o.expandtab = true -- expand tab to spaces
+o.smartindent = true -- smart auto-indenting
 
 -- System integration
 opt.clipboard:append("unnamedplus") -- use system clipboard as default register
-opt.mouse = "a" -- enable mouse support
+o.mouse = "a" -- enable mouse support
 
 -- Search
-opt.ignorecase = true -- ignore case when searching
-opt.smartcase = true -- if search include mixed case, assumes we want case-sensitive
-opt.incsearch = true -- incremental search
-opt.hlsearch = true -- highlight search results
+o.ignorecase = true -- ignore case when searching
+o.smartcase = true -- if search include mixed case, assumes we want case-sensitive
 
 -- Better grep
-opt.grepprg = "rg --hidden --vimgrep --smart-case --glob=!.git"
-opt.grepformat = "%f:%l:%c:%m" -- grep output format
+o.grepprg = "rg --hidden --vimgrep --smart-case --glob=!.git"
+o.grepformat = "%f:%l:%c:%m" -- grep output format
 
 -- Splits
-opt.splitright = true -- split vertical window to the right
-opt.splitbelow = true -- split horizontal window to the bottom
+o.splitright = true -- split vertical window to the right
+o.splitbelow = true -- split horizontal window to the bottom
 -- Keep the text on the same screen line when opening splits (nvim 0.9+)
-opt.splitkeep = "screen"
+o.splitkeep = "screen"
 
 -- Completion & Command Line
 -- Fuzzy command-line completion: e.g. `:e fi` matches `file.txt`
-opt.wildoptions = "fuzzy,pum" -- fuzzy matching + popup menu
-opt.completeopt = { "menu", "menuone", "noselect" } -- show menu even for single match, don't auto-select
-opt.pumheight = 15 -- max height for completion popup
-opt.cmdheight = 0 -- hide command line when not in use (modern UI)
+o.wildoptions = "fuzzy,pum" -- fuzzy matching + popup menu
+o.completeopt = "menu,menuone,noselect" -- show menu even for single match, don't auto-select
+o.pumheight = 15 -- max height for completion popup
+o.cmdheight = 0 -- hide command line when not in use (needs ui2 below to avoid "Press ENTER")
+
+opt.messagesopt:append("timeout:10000") -- ui2: messages stay in the popup for 10 s
+
+-- Nvim 0.12 message/cmdline UI (experimental). Without it, cmdheight=0 still shows hit-enter prompts.
+local ok_ui2, ui2 = pcall(require, "vim._core.ui2")
+if ok_ui2 then
+  ui2.enable({
+    enable = true,
+    msg = {
+      -- Messages go to a temporary popup (repeats show a count; each one fades after
+      -- 'messagesopt' timeout, set to 10 s above). Warnings ("wmsg") stay in the cmdline row:
+      -- that keeps "search hit BOTTOM, continuing at TOP", which can't be targeted on its own.
+      -- "recording @q" is mode text, not a message, so targets don't affect it.
+      targets = { default = "msg", wmsg = "cmd" },
+    },
+  })
+end
+
+-- One border style for every floating window (plugins use the same "rounded")
+o.winborder = "rounded"
 
 -- Special modes
-opt.virtualedit = "block" -- visual block beyond line end
-opt.inccommand = "split" -- live preview of substitutions
+o.virtualedit = "block" -- visual block beyond line end
+o.inccommand = "split" -- live preview of substitutions
 
--- Cursor shape
-opt.guicursor = "n-v-c-sm:block-nCursor-blinkwait50-blinkon50-blinkoff50,"
-  .. "i-ci-ve:ver25-Cursor-blinkon100-blinkoff100,"
-  .. "r-cr-o:hor20"
-
--- Markdown settings
-vim.g.markdown_fenced_languages = {
-  "html",
-  "javascript",
-  "typescript",
-  "css",
-  "scss",
-  "lua",
-  "vim",
-  "bash",
-  "json",
-}
+-- Cursor shape: steady block in normal/visual; only the insert cursor blinks
+o.guicursor = "n-v-c-sm:block-nCursor," .. "i-ci-ve:ver25-Cursor-blinkon100-blinkoff100," .. "r-cr-o:hor20"

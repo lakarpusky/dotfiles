@@ -16,17 +16,17 @@ end
 
 vim.opt.rtp:prepend(lazypath)
 
+-- One table: setup() ignores its second argument when the first one has a `spec` key
 require("lazy").setup({
   spec = {
     { import = "plugins.lsp" },
     { import = "plugins" },
   },
-}, {
   checker = { enabled = true, notify = false },
   change_detection = { notify = false },
   git = { timeout = 300 }, -- from default (120) to 300 bc some clone timeout checks
   ui = {
-    border = require("utils.icons").borders.dashed,
+    border = "rounded",
     icons = require("utils.icons").lazy,
   },
 })
