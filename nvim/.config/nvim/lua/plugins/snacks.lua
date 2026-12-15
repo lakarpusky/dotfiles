@@ -33,8 +33,12 @@ return {
         -- Preview hidden for grep: on results with a position, Snacks' preview runs
         -- `norm! zzze` while you type in the prompt buffer, and on Nvim 0.12 that moves the
         -- input cursor to the start (first letter ends up last). <a-p> shows the preview.
-        grep = { layout = { hidden = { "preview" } } },
-        grep_word = { layout = { hidden = { "preview" } } },
+        grep = { hidden = true, layout = { hidden = { "preview" } } },
+        grep_word = { hidden = true, layout = { hidden = { "preview" } } },
+        -- Dotfiles are project files too (Stow repos live under .config/). Snacks always
+        -- excludes .git, and gitignored files stay out (ignored = false). Smart's file list
+        -- uses this source, so it follows.
+        files = { hidden = true },
       },
     },
 
