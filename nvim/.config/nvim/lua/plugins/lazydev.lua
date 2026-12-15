@@ -6,6 +6,8 @@ return {
   opts = {
     library = {
       { path = "${3rd}/luv/library", words = { "vim%.uv" } },
+      -- MiniIcons is a global created by setup(): load its types where the word appears
+      { path = "mini.icons", words = { "MiniIcons" } },
     },
   },
 }
