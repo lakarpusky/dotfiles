@@ -1,15 +1,10 @@
--- --------
--- source: https://github.com/nvim-neo-tree/neo-tree.nvim
--- --------------------------------------------------------
--- A modern file explorer for Neovim with support for multiple sources,
--- customizable UI, and performance optimizations.
---
+-- neo-tree.nvim: file explorer sidebar (<leader>e)
+-- @see https://github.com/nvim-neo-tree/neo-tree.nvim
 return {
   "nvim-neo-tree/neo-tree.nvim",
   branch = "v3.x",
   dependencies = {
     "nvim-lua/plenary.nvim",
-    "nvim-tree/nvim-web-devicons",
     "MunifTanjim/nui.nvim",
   },
   cmd = "Neotree",
@@ -24,27 +19,19 @@ return {
     local neo_tree = require("neo-tree")
 
     neo_tree.setup({
-      close_if_last_window = false,
       popup_border_style = "rounded",
-      enable_git_status = true,
-      enable_diagnostics = true,
       open_files_do_not_replace_types = { "terminal", "trouble", "qf" },
-      open_files_using_relative_paths = false,
-      sort_case_insensitive = false,
       default_component_configs = {
         indent = {
-          indent_size = 2,
+          -- Dashed, barely-visible guides (color: NeoTreeIndentMarker in vscode.lua)
+          with_markers = true,
+          indent_marker = "┊",
+          last_indent_marker = "╰",
           with_expanders = true,
           expander_collapsed = "",
           expander_expanded = "",
-          expander_highlight = "NeoTreeExpander",
-          padding = 1,
         },
         modified = { symbol = "[+]", highlight = "NeoTreeModified" },
-        name = {
-          trailing_slash = false,
-          use_git_status_colors = true,
-        },
         git_status = {
           symbols = {
             added = "",
@@ -67,18 +54,10 @@ return {
       window = {
         width = 50,
         mappings = {
-          ["<2-LeftMouse>"] = "open",
-          ["<cr>"] = "open",
+          -- Only differences from neo-tree's defaults
           ["o"] = "open",
           ["<C-t>"] = "open_tabnew",
           ["."] = "set_root",
-          ["a"] = { "add", config = { show_path = "none" } },
-          ["A"] = "add_directory",
-          ["d"] = "delete",
-          ["r"] = "rename",
-          ["c"] = "copy",
-          ["?"] = "show_help",
-          ["m"] = "move",
           ["P"] = { "toggle_preview", config = { use_float = true } },
         },
       },
@@ -139,9 +118,5 @@ return {
         return a_lower < b_lower
       end,
     })
-
-    vim.cmd([[
-      highlight NeoTreeIndentMarker guifg=#1e1e2e ctermfg=235
-    ]])
   end,
 }

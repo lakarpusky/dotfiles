@@ -1,13 +1,9 @@
--- -------
--- source: https://github.com/Bekaboo/dropbar.nvim
--- -------------------------------------------------
--- ide-like breadcrumbs
---
+-- dropbar.nvim: breadcrumbs in the winbar from LSP/treesitter symbols
+-- @see https://github.com/Bekaboo/dropbar.nvim
 return {
   "Bekaboo/dropbar.nvim",
   event = "VeryLazy",
   dependencies = {
-    "nvim-tree/nvim-web-devicons",
     -- optional, but required for fuzzy finder support
     { "nvim-telescope/telescope-fzf-native.nvim", build = "make" },
   },

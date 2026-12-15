@@ -1,12 +1,9 @@
--- ------
--- source: https://github.com/folke/edgy.nvim
--- --------------------------------------------
--- To create and manage predefined window layouts
---
+-- edgy.nvim: docks terminals, Trouble, quickfix and help into fixed panels
+-- @see https://github.com/folke/edgy.nvim
 return {
   "folke/edgy.nvim",
   ---@module 'edgy'
-  ---@param opts Edgy.Config
+  ---@type Edgy.Config
   opts = {
     fix_win_height = vim.fn.has("nvim-0.10.0") == 0,
     options = {
@@ -47,13 +44,6 @@ return {
         end,
       },
       { ft = "qf", title = "QUICKFIX" },
-      {
-        ft = "noice",
-        size = { height = 0.4 },
-        filter = function(buf, win)
-          return vim.api.nvim_win_get_config(win).relative == ""
-        end,
-      },
       {
         ft = "help",
         size = { height = 20 },
