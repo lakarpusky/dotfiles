@@ -1,92 +1,53 @@
--- =====================
--- Git integration
--- =====================
--- gitsigns, diffview, git-conflict
-
+-- Git: gitsigns, diffview (review, file history, merge conflicts)
 return {
-  -- ------------
-  -- source: https://github.com/lewis6991/gitsigns.nvim
-  -- ---------------------------------------------------
-  -- Provides fast git decorations:
-  -- -------
-  -- It offers signs for added, remvoed, and changed lines,
-  -- asynchronous operations, navigation between hunks, preview diffs.
-  --
+  -- gitsigns.nvim: git signs, hunk actions (<leader>h) and inline blame toggle (<leader>ub)
+  -- @see https://github.com/lewis6991/gitsigns.nvim
   {
     "lewis6991/gitsigns.nvim",
     event = { "BufReadPre", "BufNewFile" },
     keys = {
-      { "]h", ":Gitsigns next_hunk<CR>", desc = "Next Hunk" },
-      { "[h", ":Gitsigns prev_hunk<CR>", desc = "Prev Hunk" },
-      { "<leader>hs", ":Gitsigns stage_hunk<CR>", desc = "Stage hunk" },
-      { "<leader>hr", ":Gitsigns reset_hunk<CR>", desc = "Reset hunk" },
-      { "<leader>hp", ":Gitsigns preview_hunk<CR>", desc = "Preview hunk" },
+      -- stylua: ignore start
+      { "]h", function() require("gitsigns").nav_hunk("next") end, desc = "Next hunk" },
+      { "[h", function() require("gitsigns").nav_hunk("prev") end, desc = "Prev hunk" },
+      -- stage_hunk on a staged hunk unstages it (replaces undo_stage_hunk)
+      { "<leader>hs", "<cmd>Gitsigns stage_hunk<CR>", desc = "Stage/unstage hunk" },
+      { "<leader>hr", "<cmd>Gitsigns reset_hunk<CR>", desc = "Reset hunk" },
+      { "<leader>hp", "<cmd>Gitsigns preview_hunk<CR>", desc = "Preview hunk" },
+      -- stylua: ignore end
     },
     config = function()
       require("gitsigns").setup({
-        current_line_blame = true,
+        -- Inline blame is off by default; toggle with <leader>ub
+        current_line_blame = false,
         current_line_blame_opts = { virt_text = true, virt_text_pos = "eol", delay = 200, ignore_whitespace = false },
         current_line_blame_formatter = "<author>, <author_time:%R> - <summary>",
       })
-
-      local u = require("utils")
-      u.fn.sethl(0, "GitSignsCurrentLineBlame", { fg = "#444444", italic = true, blend = 10 })
     end,
   },
 
-  -- -------
-  -- source: https://github.com/sindrets/diffview.nvim
-  -- --------------------------------------------------
-  -- To easily cycling through diffs for any git rev
-  --
+  -- diffview.nvim: diff review, merges and file history (<leader>gv, <leader>gH)
+  -- @see https://github.com/sindrets/diffview.nvim
   {
     "sindrets/diffview.nvim",
     lazy = true,
-    cmd = { "DiffviewOpen", "DiffviewClose" },
+    cmd = { "DiffviewOpen", "DiffviewClose", "DiffviewFileHistory" },
     keys = {
+      { "<leader>gH", "<cmd>DiffviewFileHistory %<CR>", desc = "File history (Diffview)" },
       {
-        "<leader>dv",
+        "<leader>gv",
         function()
         -- stylua: ignore start
         if next(require("diffview.lib").views) == nil then vim.cmd("DiffviewOpen")
         else vim.cmd("DiffviewClose") end
           -- stylua: ignore end
         end,
-        desc = "Git diff",
+        desc = "Diffview (toggle)",
       },
     },
     config = function()
       require("diffview").setup({
         view = { file_history = { layout = "diff2_vertical" } },
         default_args = { DiffviewFileHistory = { "--max-count=100" } },
-        keymaps = {
-          file_panel = {
-            { "n", "cc", "<Cmd>Git commit <bar> wincmd K<CR>", { desc = "Commit staged changes" } },
-          },
-        },
-      })
-    end,
-  },
-
-  -- -------
-  -- source: https://github.com/akinsho/git-conflict.nvim
-  -- --------------------------------------------------
-  -- VSCode-like merge conflict resolution
-  --
-  {
-    "akinsho/git-conflict.nvim",
-    version = "*",
-    event = "BufReadPre",
-    config = function()
-      require("git-conflict").setup({
-        default_mappings = true, -- disable buffer local mapping created by this plugin
-        default_commands = true, -- disable commands created by this plugin
-        disable_diagnostics = false, -- This will disable the diagnostics in a buffer whilst it is conflicted
-        list_opener = "copen", -- command or function to open the conflicts list
-        highlights = {
-          incoming = "DiffAdd",
-          current = "DiffText",
-        },
       })
     end,
   },
