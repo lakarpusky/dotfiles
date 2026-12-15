@@ -1,8 +1,5 @@
--- --------
--- source: https://github.com/milanglacier/minuet-ai.nvim
--- --------------------------------------------------------
--- Inline (ghost text) code completion via LM Studio + Qwen2.5-Coder-1.5B (base)
---
+-- minuet-ai.nvim: inline AI ghost text from the local llama-server (Qwen2.5-Coder)
+-- @see https://github.com/milanglacier/minuet-ai.nvim
 return {
   "milanglacier/minuet-ai.nvim",
   lazy = false,

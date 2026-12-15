@@ -1,9 +1,5 @@
--- --------
--- source: https://github.com/nvim-neotest/neotest
--- --------------------------------------------------------
--- Testing framework integration for running tests inline
--- with support for Jest, Vitest, and Playwright
---
+-- neotest: test runner for Jest, Playwright and pytest (<leader>t)
+-- @see https://github.com/nvim-neotest/neotest
 return {
   "nvim-neotest/neotest",
   dependencies = {
@@ -12,7 +8,6 @@ return {
     "nvim-treesitter/nvim-treesitter",
     -- Adapters for JavaScript/TypeScript testing
     "nvim-neotest/neotest-jest",
-    "marilari88/neotest-vitest",
     "thenbe/neotest-playwright",
     -- Python
     "nvim-neotest/neotest-python",
@@ -28,12 +23,12 @@ return {
     { "<leader>tw", function() require("neotest").watch.toggle(vim.fn.expand("%")) end, desc = "Watch file tests" },
     { "[n", function() require("neotest").jump.prev({ status = "failed" }) end, desc = "Previous failed test" },
     { "]n", function() require("neotest").jump.next({ status = "failed" }) end, desc = "Next failed test" },
-    -- stylua: ignore start
+    -- stylua: ignore end
   },
   config = function()
-    require("neotest-python")({ dap = { justMyCode = false }, runner = "pytest" })
     require("neotest").setup({
       adapters = {
+        require("neotest-python")({ dap = { justMyCode = false }, runner = "pytest" }),
         require("neotest-jest")({
           jestCommand = "npm test --",
           jestConfigFile = "jest.config.js",
@@ -41,7 +36,6 @@ return {
           -- stylua: ignore
           cwd = function() return vim.fn.getcwd() end,
         }),
-        require("neotest-vitest"),
         require("neotest-playwright").adapter({
           options = { persist_project_selection = true, enable_dynamic_test_discovery = true },
         }),
