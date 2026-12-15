@@ -1,30 +1,51 @@
+-- Icon sets used across the config. One place per icon, so the UI stays consistent.
 return {
+  -- Diagnostic signs (sign column + statusline), keyed by severity name
   diagnostics = {
-    error = " ",
-    hint = " ",
-    information = " ",
-    other = " ",
-    warning = " ",
+    ERROR = " ",
+    WARN = " ",
+    INFO = " ",
+    HINT = "󰠠 ",
   },
-  git = {
-    Added = " ",
-    Modified = " ",
-    Removed = " ",
+  -- Statusline mode indicator (Nerd Font), keyed by the first char of nvim_get_mode().mode
+  modes = {
+    n = "", -- normal
+    i = "󰏫", -- insert
+    v = "󰒅", -- visual
+    V = "󰉸", -- visual line
+    ["\22"] = "󰀁", -- visual block
+    s = "󰩭", -- select
+    S = "󰩭", -- select line
+    ["\19"] = "󰩭", -- select block
+    R = "󰛔", -- replace
+    c = "󰞷", -- command
+    r = "󰘥", -- prompt
+    ["!"] = "", -- shell
+    t = "󰆍", -- terminal
   },
+  -- Statusline: attached language servers (same icon lualine used)
+  lsp = "󰐾",
+  -- Statusline: git branch (nf-dev-git_branch)
+  git_branch = "",
   dap = {
-    breakpoint = " ",
-    breakpoint_condition = " ",
-    log_point = " ",
-    stopped = " ",
-    breakpoint_rejected = " ",
-    pause = " ",
-    play = " ",
-    step_into = " ",
-    step_over = " ",
-    step_out = " ",
-    step_back = " ",
-    run_last = " ",
-    terminate = " ",
+    signs = {
+      breakpoint = " ",
+      breakpoint_condition = " ",
+      log_point = " ",
+      stopped = " ",
+      breakpoint_rejected = " ",
+    },
+    -- dap-ui control bar
+    controls = {
+      pause = " ",
+      play = " ",
+      step_into = " ",
+      step_over = " ",
+      step_out = " ",
+      step_back = " ",
+      run_last = " ",
+      terminate = " ",
+    },
   },
   lazy = {
     cmd = " ",
@@ -100,12 +121,10 @@ return {
       Color = "",
       Reference = "",
       Folder = "",
-      Copilot = "",
     },
   },
   blink = {
     kinds = {
-      Copilot = " ",
       Text = "󰉿 ",
       Boolean = "󰨙 ",
       Array = " ",
@@ -157,7 +176,6 @@ return {
       Constant = "󰏿 ",
       Constructor = " ",
       ContinueStatement = "→ ",
-      Copilot = " ",
       Declaration = "󰙠 ",
       Delete = "󰩺 ",
       DoStatement = "󰑖 ",
@@ -217,47 +235,6 @@ return {
       Value = "󰎠 ",
       Variable = "󰀫 ",
       WhileStatement = "󰑖 ",
-    },
-  },
-  borders = {
-    dashed = { "╭", "┄", "╮", "┊", "╯", "┄", "╰", "┊" },
-    single = { "╭", "─", "╮", "│", "╯", "─", "╰", "│" },
-    double = { "═", "║", "═", "║", "╔", "╗", "╝", "╚" },
-    diagflow = {
-      top_left = "╭",
-      top_right = "╮",
-      bottom_left = "╰",
-      bottom_right = "╯",
-      horizontal = "╌",
-      vertical = "┊",
-    },
-  },
-  telescope = {
-    prompt = { "─", "│", "─", "│", "╭", "╮", "╯", "╰" },
-    results = { "─", " ", "─", "│", "╭", "─", "─", "╰" },
-    preview = { "─", "│", "─", "│", "─", "╮", "╯", "╰" },
-  },
-  snacks = {
-    snack = "󰉚 ",
-    new = " ",
-    old = " ",
-    findf = "󰥨 ",
-    findt = " ",
-    git = " ",
-    lazy = "󰒲 ",
-    mason = "󱌣 ",
-    prof = "󰄉 ",
-    quit = "󰭿 ",
-    start = " ",
-    msgs = " ",
-    plug = "  ",
-
-    chunk = {
-      corner_top = "┌",
-      corner_bottom = "└",
-      horizontal = "┄",
-      vertical = "┊",
-      arrow = "┄",
     },
   },
 }
