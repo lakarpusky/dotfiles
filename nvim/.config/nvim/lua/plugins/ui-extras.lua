@@ -1,42 +1,7 @@
--- =====================
--- UI extras
--- =====================
--- illuminate, colorizer, rainbow delimiters, todo comments
-
+-- UI extras: colorizer, rainbow delimiters, todo comments (word highlight: Snacks words)
 return {
-  -- ---------
-  -- source: https://github.com/RRethy/vim-illuminate
-  -- --------------------------------------------------
-  -- Highlights all occurrences of the word under the cursor
-  --
-  {
-    "RRethy/vim-illuminate",
-    event = { "BufReadPre", "BufNewFile" },
-    enabled = false,
-    opts = {
-      delay = 200,
-      providers = { "lsp", "treesitter" },
-      large_file_cutoff = 2000,
-      large_file_overrides = { providers = { "lsp" } },
-      filetypes_denylist = {
-        "neo-tree",
-        "dashboard",
-        "lazy",
-        "mason",
-        "trouble",
-        "buffer_manager",
-      },
-    },
-    config = function(_, opts)
-      require("illuminate").configure(opts)
-    end,
-  },
-
-  -- --------
-  -- source: https://github.com/catgoose/nvim-colorizer.lua
-  -- --------------------------------------------------------
-  -- Color highlighting of CSS and other file types.
-  --
+  -- nvim-colorizer.lua: color previews for hex/rgb values
+  -- @see https://github.com/catgoose/nvim-colorizer.lua
   {
     "catgoose/nvim-colorizer.lua",
     event = { "BufReadPre", "BufNewFile" },
@@ -67,11 +32,8 @@ return {
     end,
   },
 
-  -- -------
-  -- source: https://github.com/hiphish/rainbow-delimiters.nvim
-  -- ------------------------------------------------------------
-  -- Rainbow delimiters with Tree-sitter
-  --
+  -- rainbow-delimiters.nvim: rainbow brackets (off in JSX/TSX/HTML)
+  -- @see https://github.com/hiphish/rainbow-delimiters.nvim
   {
     "hiphish/rainbow-delimiters.nvim",
     event = { "BufReadPost", "BufNewFile" },
@@ -93,11 +55,8 @@ return {
     end,
   },
 
-  -- -------
-  -- source: https://github.com/folke/todo-comments.nvim
-  -- -----------------------------------------------------
-  -- To list and search TODO comments
-  --
+  -- todo-comments.nvim: highlights and searches TODO/FIX/NOTE comments (<leader>ft)
+  -- @see https://github.com/folke/todo-comments.nvim
   {
     "folke/todo-comments.nvim",
     event = { "BufReadPre", "BufNewFile" },
@@ -119,9 +78,8 @@ return {
     end,
     keys = {
     -- stylua: ignore start
-    { "<leader>tT", function () Snacks.picker.todo_comments({ keywords = { "TODO" } }) end, desc = "Todo" },
-    { "<leader>tF", function () Snacks.picker.todo_comments({ keywords = { "FIX", "FIXME" } }) end, desc = "Fix/Fixme" },
-    { "<leader>tN", function () Snacks.picker.todo_comments({ keywords = { "NOTE" } }) end, desc = "Note" },
+    { "<leader>ft", function () Snacks.picker.todo_comments() end, desc = "Todo comments" },
+    { "<leader>fT", function () Snacks.picker.todo_comments({ keywords = { "TODO", "FIX", "FIXME" } }) end, desc = "Todo/Fix only" },
     { "]t", function() require("todo-comments").jump_next() end, desc = "Next todo" },
     { "[t", function() require("todo-comments").jump_prev() end, desc = "Previous todo" },
     },

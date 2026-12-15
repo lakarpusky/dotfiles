@@ -1,15 +1,7 @@
--- =====================
--- Editor enhancements
--- =====================
--- autopairs, multi-cursor, commenting, debug printing, treesitter context
-
+-- Editor: autopairs, multi-cursor, auto tags, comments, debug print, sticky context
 return {
-  -- --------
-  -- source: https://github.com/windwp/nvim-autopairs
-  -- --------------------------------------------------
-  -- Automatically inserts and manages paired characters like
-  -- brackets and quotes as you type, enhancing coding efficiency.
-  --
+  -- nvim-autopairs: auto-closes brackets and quotes (paused while the completion menu is open)
+  -- @see https://github.com/windwp/nvim-autopairs
   {
     "windwp/nvim-autopairs",
     event = { "InsertEnter" },
@@ -48,31 +40,27 @@ return {
     end,
   },
 
-  -- -------
-  -- source: https://github.com/mg979/vim-visual-multi
-  -- --------------------------------------------------
-  -- vscode-like keybinds for bulk word replacing
-  --
+  -- vim-visual-multi: multi-cursor; <C-n> selects the word and adds the next match, q skips
+  -- @see https://github.com/mg979/vim-visual-multi
   {
     "mg979/vim-visual-multi",
     branch = "master",
-    keys = { { "<C-d>", mode = { "n", "v" } } },
+    keys = {
+      { "<C-n>", mode = { "n", "v" } },
+      { "<leader>cm", "<Plug>(VM-Find-Under)", remap = true, desc = "Multi-cursor on word" },
+    },
     init = function()
       vim.g.VM_maps = {
-        ["Find Under"] = "<C-d>",
-        ["Find Subword Under"] = "<C-d>",
+        ["Find Under"] = "<C-n>",
+        ["Find Subword Under"] = "<C-n>",
         ["Select All"] = "<C-S-l>",
-        ["Skip Region"] = "<C-k><C-d>",
       }
       vim.g.VM_default_mappings = 0
     end,
   },
 
-  -- -------
-  -- source: https://github.com/windwp/nvim-ts-autotag
-  -- ---------------------------------------------------
-  -- Use treesitter to auto close and auto rename html tag
-  --
+  -- nvim-ts-autotag: auto-closes and renames HTML/JSX tags
+  -- @see https://github.com/windwp/nvim-ts-autotag
   {
     "windwp/nvim-ts-autotag",
     event = { "BufReadPre", "BufNewFile" },
@@ -85,13 +73,8 @@ return {
     },
   },
 
-  -- -------
-  -- source: https://github.com/folke/ts-comments.nvim
-  -- ---------------------------------------------------
-  -- Enhances Neovim's native gc/gcc commenting with proper
-  -- JSX/TSX support ({/* */} vs //) via treesitter.
-  -- Replaces Comment.nvim + nvim-ts-context-commentstring.
-  --
+  -- ts-comments.nvim: JSX/TSX-aware commentstring for native gc
+  -- @see https://github.com/folke/ts-comments.nvim
   {
     "folke/ts-comments.nvim",
     event = "VeryLazy",
@@ -100,16 +83,11 @@ return {
     keys = {
       { "<leader>/", "gcc", mode = "n", remap = true, desc = "Toggle comment" },
       { "<leader>/", "gc", mode = "v", remap = true, desc = "Toggle comment" },
-      { "<leader>?", "gbc", mode = "n", remap = true, desc = "Toggle block comment" },
-      { "<leader>?", "gb", mode = "v", remap = true, desc = "Toggle block comment" },
     },
   },
 
-  -- -------
-  -- source: https://github.com/rareitems/printer.nvim
-  -- ---------------------------------------------------
-  -- To add debug printing
-  --
+  -- printer.nvim: inserts a debug print for the variable under the cursor (gp)
+  -- @see https://github.com/rareitems/printer.nvim
   {
     "rareitems/printer.nvim",
     event = "BufEnter",
@@ -139,12 +117,8 @@ return {
     end,
   },
 
-  -- ---------
-  -- source: https://github.com/nvim-treesitter/nvim-treesitter-context
-  -- -------------------------------------------------------------------
-  -- Pins the current function/class signature at the top of the screen
-  -- when scrolling past it, so context is never lost in large files.
-  --
+  -- nvim-treesitter-context: pins the current function/class header while scrolling
+  -- @see https://github.com/nvim-treesitter/nvim-treesitter-context
   {
     "nvim-treesitter/nvim-treesitter-context",
     event = { "BufReadPre", "BufNewFile" },

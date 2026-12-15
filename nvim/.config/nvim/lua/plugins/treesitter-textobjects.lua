@@ -1,8 +1,5 @@
--- -------
--- source: https://github.com/nvim-treesitter/nvim-treesitter-textobjects
--- --------------------------------------------------
--- Syntax aware text-objects, select, move, swap, and peek support.
---
+-- nvim-treesitter-textobjects: syntax-aware text objects and motions (select, move, repeat)
+-- @see https://github.com/nvim-treesitter/nvim-treesitter-textobjects
 return {
   "nvim-treesitter/nvim-treesitter-textobjects",
   branch = "main",
@@ -39,9 +36,16 @@ return {
     vim.keymap.set({ "x", "o" }, "ia", function() select.select_textobject("@parameter.inner", "textobjects") end)
 
     vim.keymap.set({ "n", "x", "o" }, "]f", function() move.goto_next_start("@function.outer", "textobjects") end)
-    vim.keymap.set({ "n", "x", "o" }, "]c", function() move.goto_next_start("@class.outer", "textobjects") end)
+    -- In diff mode ]c/[c keep their built-in meaning (next/prev change)
+    vim.keymap.set({ "n", "x", "o" }, "]c", function()
+      if vim.wo.diff then return vim.cmd.normal({ "]c", bang = true }) end
+      move.goto_next_start("@class.outer", "textobjects")
+    end)
     vim.keymap.set({ "n", "x", "o" }, "[f", function() move.goto_previous_start("@function.outer", "textobjects") end)
-    vim.keymap.set({ "n", "x", "o" }, "[c", function() move.goto_previous_start("@class.outer", "textobjects") end)
+    vim.keymap.set({ "n", "x", "o" }, "[c", function()
+      if vim.wo.diff then return vim.cmd.normal({ "[c", bang = true }) end
+      move.goto_previous_start("@class.outer", "textobjects")
+    end)
     vim.keymap.set({ "n", "x", "o" }, "]F", function() move.goto_next_end("@function.outer", "textobjects") end)
     vim.keymap.set({ "n", "x", "o" }, "[F", function() move.goto_previous_end("@function.outer", "textobjects") end)
 
