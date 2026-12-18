@@ -17,8 +17,8 @@ return {
     },
     config = function()
       require("gitsigns").setup({
-        -- Inline blame is off by default; toggle with <leader>ub
-        current_line_blame = false,
+        -- Inline blame (author, time, summary) at the end of the current line; <leader>ub toggles it
+        current_line_blame = true,
         current_line_blame_opts = { virt_text = true, virt_text_pos = "eol", delay = 200, ignore_whitespace = false },
         current_line_blame_formatter = "<author>, <author_time:%R> - <summary>",
       })
